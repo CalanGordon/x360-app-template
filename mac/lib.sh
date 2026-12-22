@@ -66,7 +66,8 @@ github_token() {
 	[ -z "$_GH_TOKEN_READ" ] || return 0
 	_GH_TOKEN_READ=1
 	_GH_TOKEN=$(printf 'protocol=https\nhost=github.com\n\n' |
-		GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/usr/bin/false SSH_ASKPASS=/usr/bin/false git credential fill 2>/dev/null |
+		GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/usr/bin/false SSH_ASKPASS=/usr/bin/false \
+			git -C "$ROOT" credential fill 2>/dev/null |
 		sed -n 's/^password=//p')
 }
 
