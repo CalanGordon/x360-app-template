@@ -94,8 +94,8 @@ Commit first; only commits ship.
 
 | Script | What it does |
 |---|---|
-| `mac/ship.sh [--no-deploy] [ip]` | `git push`, then `watch-build.sh` |
-| `mac/watch-build.sh [--no-deploy] [ip]` | follows the build of `HEAD`, prints a failed build's log up to its first error, runs `deploy.sh` on success, notifies |
+| `mac/ship.sh [--rebuild] [--no-deploy] [ip]` | `git push`, then `watch-build.sh` |
+| `mac/watch-build.sh [--rebuild] [--no-deploy] [ip]` | follows the build of `HEAD` (`--rebuild` starts a new one first), prints a failed build's log up to its first error, runs `deploy.sh` on success, notifies |
 | `mac/deploy.sh [ip]` | downloads `latest`'s `default.xex`, checks its SHA-256, FTPs it to `Hdd1/Apps/<repo>/default.xex` |
 | `mac/log.sh [ip]` | prints `default.log` from the console |
 | `mac/toolchain.sh [--force]` | starts and follows the Toolchain workflow (template repository only) |

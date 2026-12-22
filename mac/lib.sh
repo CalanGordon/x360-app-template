@@ -127,6 +127,29 @@ newest_run() {
 	json "$TMP/runs.json" workflow_runs.0.id
 }
 
+# start_workflow <workflow file> <branch> [inputs, a JSON object]: starts the workflow on the branch as it is on GitHub,
+# as its Run workflow button does, and sets RUN_ID to the new run.
+start_workflow() {
+	have_github_token ||
+		die "starting a workflow needs your GitHub token, which git stores in the Keychain at the first push (README.md, \"GitHub token\")"
+	case "$2" in
+	*[\"\\]*) die "can't start a workflow on a branch with a quote or a backslash in its name" ;;
+	esac
+	[ -n "$(git -C "$ROOT" branch -r --list "origin/$2")" ] || die "the branch $2 isn't on GitHub yet: push it first"
+	_inputs=${3:-}
+	[ -n "$_inputs" ] || _inputs='{}'
+	_before=$(newest_run "$1" "event=workflow_dispatch" || true)
+	gh_api "/actions/workflows/$1/dispatches" -X POST -H "Content-Type: application/json" \
+		-d "{\"ref\":\"$2\",\"inputs\":$_inputs}" >/dev/null 2>"$TMP/api.err" ||
+		die "GitHub didn't start $1 ($(cat "$TMP/api.err")): the token needs Actions: read and write, and $2 on GitHub must hold .github/workflows/$1"
+	_waited=0
+	until RUN_ID=$(newest_run "$1" "event=workflow_dispatch") && [ -n "$RUN_ID" ] && [ "$RUN_ID" != "$_before" ]; do
+		[ "$_waited" -lt 120 ] || die "the run didn't appear within 2 minutes: see https://github.com/$SLUG/actions"
+		sleep 4
+		_waited=$((_waited + 4))
+	done
+}
+
 # The job and step a run is in, as "job / step", from the jobs of run $1.
 current_step() {
 	gh_api "/actions/runs/$1/jobs?per_page=30" >"$TMP/jobs.json" 2>/dev/null || return 0

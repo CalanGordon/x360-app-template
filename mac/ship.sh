@@ -1,14 +1,15 @@
 #!/bin/sh
-# mac/ship.sh [--no-deploy] [xbox-ip]
+# mac/ship.sh [--rebuild] [--no-deploy] [xbox-ip]
 #
 # The whole loop in one command: pushes the branch you are on, follows its build on GitHub Actions, and copies the new
 # default.xex to the console (mac/watch-build.sh, then mac/deploy.sh). Commit first: only commits ship.
+# --rebuild builds the commit again even though nothing new was pushed; --no-deploy stops after the build.
 set -eu
 . "$(dirname "$0")/lib.sh"
 
 case "${1:-}" in
 -h | --help)
-	sed -n '2,5s/^# \{0,1\}//p' "$0"
+	sed -n '2,6s/^# \{0,1\}//p' "$0"
 	exit 0
 	;;
 esac

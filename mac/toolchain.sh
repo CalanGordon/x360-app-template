@@ -24,27 +24,9 @@ done
 
 repo_init
 make_tmp
-have_github_token ||
-	die "starting a workflow needs your GitHub token, which git stores in the Keychain at the first push (README.md, \"GitHub token\")"
 branch=$(git -C "$ROOT" symbolic-ref --short -q HEAD) || die "you are on no branch (a detached HEAD): check one out first"
-case "$branch" in
-*[\"\\]*) die "can't start a workflow on a branch with a quote or a backslash in its name" ;;
-esac
-[ -n "$(git -C "$ROOT" branch -r --list "origin/$branch")" ] || die "the branch $branch isn't on GitHub yet: push it first"
-
-before=$(newest_run "$TOOLCHAIN_WORKFLOW" "event=workflow_dispatch" || true)
 say "Starting the Toolchain workflow of $SLUG on $branch"
-gh_api "/actions/workflows/$TOOLCHAIN_WORKFLOW/dispatches" -X POST -H "Content-Type: application/json" \
-	-d "{\"ref\":\"$branch\",\"inputs\":{\"force\":\"$force\"}}" >/dev/null 2>"$TMP/api.err" ||
-	die "GitHub didn't start it ($(cat "$TMP/api.err")): the token needs Actions: read and write, and $branch on GitHub must hold .github/workflows/$TOOLCHAIN_WORKFLOW"
-
-waited=0
-until RUN_ID=$(newest_run "$TOOLCHAIN_WORKFLOW" "event=workflow_dispatch") && [ -n "$RUN_ID" ] &&
-	[ "$RUN_ID" != "$before" ]; do
-	[ "$waited" -lt 120 ] || die "the run didn't appear within 2 minutes: see https://github.com/$SLUG/actions"
-	sleep 4
-	waited=$((waited + 4))
-done
+start_workflow "$TOOLCHAIN_WORKFLOW" "$branch" "{\"force\":\"$force\"}"
 
 tag="toolchain-$(tr -d '[:space:]' <"$ROOT/.xsdk-version" | cut -c1-7)"
 if watch_run "$RUN_ID"; then

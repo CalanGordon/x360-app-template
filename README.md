@@ -128,8 +128,8 @@ Aurora's FTP server only runs while Aurora is on screen, so deploy and read the 
 
 | Script | What it does |
 |---|---|
-| `mac/ship.sh [--no-deploy] [ip]` | push, then follow the build and deploy |
-| `mac/watch-build.sh [--no-deploy] [ip]` | follow the build of the commit you are on, then deploy |
+| `mac/ship.sh [--rebuild] [--no-deploy] [ip]` | push, then follow the build and deploy; `--rebuild` builds the same commit again |
+| `mac/watch-build.sh [--rebuild] [--no-deploy] [ip]` | follow the build of the commit you are on, then deploy |
 | `mac/deploy.sh [ip]` | copy the latest build to the console |
 | `mac/log.sh [ip]` | print the app's log from the console |
 | `mac/toolchain.sh [--force]` | start and follow the Toolchain workflow |
